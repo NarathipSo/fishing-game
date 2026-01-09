@@ -1,0 +1,77 @@
+Why Your Screen Keeps Blinking
+Your screen is blinking because you're redrawing everything continuously in an infinite loop without any delay!
+The Problem
+Let's trace what happens:
+cwhile (1)  // Infinite loop - runs FOREVER
+{
+    ILI9341_Fill_Screen(WHITE);              // 1. Paint ENTIRE screen white
+    ILI9341_Set_Rotation(SCREEN_HORIZONTAL_1);
+    
+    ILI9341_Draw_Rectangle(160, 120, 50, 50, RED);     // 2. Draw red rectangle
+    ILI9341_Draw_Text("Hello", 10, 10, BLACK, 2, WHITE); // 3. Draw text
+    ILI9341_Draw_Filled_Circle(160, 120, 50, BLUE);    // 4. Draw blue circle
+    
+    // Loop immediately restarts! No delay!
+}
+What's happening:
+
+Screen turns completely WHITE
+Red rectangle appears
+"Hello" text appears
+Blue circle appears (covering the red rectangle)
+IMMEDIATELY goes back to step 1 and clears everything to WHITE again
+Repeat thousands of times per second!
+
+This creates a flashing/blinking effect because the screen is constantly being cleared and redrawn.
+The Solution
+Add a delay or only draw once! Here are two approaches:
+Approach 1: Draw Once (Recommended)
+Draw your graphics outside the infinite loop or only once:
+c/* USER CODE BEGIN 2 */
+ILI9341_Init();
+
+// Draw everything ONCE after initialization
+ILI9341_Fill_Screen(WHITE);
+ILI9341_Set_Rotation(SCREEN_HORIZONTAL_1);
+ILI9341_Draw_Rectangle(160, 120, 50, 50, RED);
+ILI9341_Draw_Text("Hello", 10, 10, BLACK, 2, WHITE);
+ILI9341_Draw_Filled_Circle(160, 120, 50, BLUE);
+/* USER CODE END 2 */
+
+while (1)
+{
+    // Empty loop - just keep the display showing
+    // Or do other tasks like reading sensors, etc.
+}
+Approach 2: Add a Long Delay
+If you want animation or need continuous updates, add a delay:
+cwhile (1)
+{
+    ILI9341_Fill_Screen(WHITE);
+    ILI9341_Set_Rotation(SCREEN_HORIZONTAL_1);
+    ILI9341_Draw_Rectangle(160, 120, 50, 50, RED);
+    ILI9341_Draw_Text("Hello", 10, 10, BLACK, 2, WHITE);
+    ILI9341_Draw_Filled_Circle(160, 120, 50, BLUE);
+    
+    HAL_Delay(5000);  // Wait 5 seconds before redrawing
+}
+Approach 3: Use a State Flag (Best for Real Applications)
+Only redraw when something changes:
+cuint8_t screen_needs_update = 1;  // Flag to track if redraw is needed
+
+while (1)
+{
+    if(screen_needs_update)
+    {
+        ILI9341_Fill_Screen(WHITE);
+        ILI9341_Set_Rotation(SCREEN_HORIZONTAL_1);
+        ILI9341_Draw_Rectangle(160, 120, 50, 50, RED);
+        ILI9341_Draw_Text("Hello", 10, 10, BLACK, 2, WHITE);
+        ILI9341_Draw_Filled_Circle(160, 120, 50, BLUE);
+        
+        screen_needs_update = 0;  // Clear flag - we've drawn it!
+    }
+    
+    // Do other tasks...
+    // Set screen_needs_update = 1 when something changes
+}

@@ -1,0 +1,22 @@
+# STM32CubeIDE / Eclipse
+Debug/
+Release/
+.settings/
+*.launch
+.DS_Store
+
+# STM32CubeMX
+.mxproject
+
+# Output files
+*.o
+*.su
+*.d
+*.elf
+*.map
+*.bin
+*.hex
+*.list
+
+# OS junk
+Thumbs.db
